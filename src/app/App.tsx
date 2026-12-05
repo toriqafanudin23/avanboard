@@ -1,3 +1,9 @@
+import { AppShell } from '../ui/AppShell';
+
 export function App() {
-  return <h1>Papan Tulis</h1>;
+  return (
+    <AppShell>
+      <h1 className="text-xl font-semibold">Papan Tulis</h1>
+    </AppShell>
+  );
 }
