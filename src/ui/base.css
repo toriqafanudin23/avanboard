@@ -16,4 +16,27 @@
   .kanvas {
     touch-action: none;
   }
+
+  /* Kursor per alat. Pena: titik sewarna dan setebal goresan, diatur dari Kanvas.tsx. Alat hold (pan) memakai tangan. */
+  .kanvas[data-tool='highlighter'] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M6 26l2-6 13-13 6 6-13 13z' fill='%23fde047' stroke='%2318181b' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M4 28h10' stroke='%23fde047' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 4 28, crosshair;
+  }
+  .kanvas[data-tool='eraser'] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='white' fill-opacity='0.6' stroke='%2318181b' stroke-width='1.6'/%3E%3Cpath d='M11 21L21 11' stroke='%2318181b' stroke-width='1.6'/%3E%3C/svg%3E") 16 16, cell;
+  }
+  .kanvas[data-tool='select'] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M7 4l15 11-7 1.5 4 8-3.5 1.7-4-8L7 24z' fill='white' stroke='%2318181b' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 7 4, default;
+  }
+  .kanvas[data-tool='laser'] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ef4444' fill-opacity='0.3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ef4444' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") 16 16, crosshair;
+  }
+  .kanvas[data-tool='shape'] {
+    cursor: crosshair;
+  }
+  .kanvas[data-tool='pan'] {
+    cursor: grab;
+  }
+  .kanvas[data-tool='pan']:active {
+    cursor: grabbing;
+  }
 }

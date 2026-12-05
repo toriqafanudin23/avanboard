@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Pindai seluruh src agar kelas di modul lazy (dialog) pasti ikut dibuat. */
+@source "../";
+
 /* Satu-satunya sumber token. Ubah token di sini, bukan komponen. */
 @theme static {
   --color-accent: #6d3fd0;

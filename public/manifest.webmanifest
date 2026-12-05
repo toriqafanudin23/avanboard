@@ -1,0 +1,9 @@
+{
+  "name": "Papan Tulis",
+  "short_name": "Papan Tulis",
+  "description": "Papan tulis digital offline-first untuk guru matematika",
+  "start_url": "./#/kanvas",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6d3fd0"
+}

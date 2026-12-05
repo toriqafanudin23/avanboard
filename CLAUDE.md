@@ -63,14 +63,14 @@ Nama token menjadi kelas Tailwind: `--color-accent` jadi `bg-accent`, `--spacing
 
 | Folder | Isi |
 | --- | --- |
-| `src/ink/` | Filter, perfect-freehand, path, prediksi (kosong di Fase 0) |
-| `src/canvas/` | Kamera, gestur, penjadwal rAF, DPR, grid, pengendali. Tanpa React (Fase 1) |
-| `src/tools/` | Pena, stabilo, penghapus, dst (kosong) |
-| `src/doc/` | Model data, riwayat, ekspor (kosong) |
-| `src/graph/` | Modul Grafik mandiri (kosong) |
+| `src/ink/` | One Euro Filter, pointer gabungan/prediksi, perfect-freehand, Path2D, tolak telapak, rekam/putar ulang |
+| `src/canvas/` | Kamera, gestur, penjadwal rAF, DPR, ubin bitmap, culling, dua lapisan, pengendali |
+| `src/tools/` | Pena, stabilo, penghapus goresan, pilih (geser/ukuran/putar/salin-tempel), bentuk, luruskan otomatis, ketuk dua jari, pintasan, laser |
+| `src/doc/` | Model elemen (`BoardElement`), riwayat berbasis perintah, halaman (`PageManager`), ekspor PNG/SVG/PDF (dimuat malas) |
+| `src/graph/` | Modul Grafik mandiri (parser mathjs, titik penting, singgung, luas, transformasi, pratinjau SVG, adaptor JSXGraph dimuat malas) |
 | `src/insert/` | Gambar, PDF, video (kosong) |
-| `src/storage/` | IndexedDB, berkas `.papan` (kosong) |
-| `src/ui/` | Token, layout, komponen, katalog |
+| `src/storage/` | IndexedDB, simpan otomatis 2,5 detik, berkas `.papan`, registrasi service worker |
+| `src/ui/` | Token, layout, ikon bergaris, komponen (`ToolbarPill`, `Popover`, `Panel`, `BottomSheet`, `Dialog`, `BoardToolbar`), katalog, penyetel |
 | `src/app/` | Titik masuk aplikasi |
 | `src/test/` | Setup dan pembantu uji |
 | `scripts/` | Penegak aturan CSS dan anggaran bundle |
@@ -84,8 +84,9 @@ Mesin goresan (`ink/`) dan Grafik (`graph/`) adalah paket mandiri tanpa React.
 - Gambar lewat penjadwal rAF: banyak perubahan dalam satu frame menjadi satu gambar. Ubah ukuran atau DPR menggambar sinkron supaya tidak berkedip.
 - Bitmap = ukuran CSS x `devicePixelRatio`. `watchDpr` menangkap perubahan DPR (zoom peramban, pindah monitor).
 - Gestur (`src/canvas/gestures.ts`): satu pointer geser, dua pointer cubit (titik di bawah jari tetap diam), ctrl/cmd + roda zoom di kursor, roda biasa geser. Elemen wajib berkelas `kanvas` (`touch-action: none`).
-- `panWithOnePointer` bawaan `true`. Di Fase 2, setelah ada alat gambar, satu pointer menulis: setel `false` dan geser lewat dua jari atau mode Geser.
-- Adegan di kanvas (grid, sumbu, kotak 100x100) hanya acuan visual Fase 1. Dibuang di Fase 2.
+- `panWithOnePointer` bawaan `true` pada `attachGestures`, sedangkan `createCanvasController` pada `#/kanvas` memakai mode `'pen'` secara bawaan (`panWithOnePointer: false`): satu pointer menulis, geser lewat dua jari, tombol tengah mouse, atau mode Geser.
+- Rute `#/penyetel` menyediakan halaman dev penyetel parameter filter (`minCutoff`, `beta`, `thinning`, `streamline`, `smoothing`, `minStepPx`) serta rekam dan putar ulang masukan JSON.
+- Adegan acuan visual Fase 1 (grid, sumbu, kotak 100x100) sudah diganti oleh lapisan goresan tersimpan (cache ubin bitmap + culling) dan lapisan overlay hidup (`desynchronized: true` bila didukung).
 
 ## Konvensi
 

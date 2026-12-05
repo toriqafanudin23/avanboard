@@ -28,9 +28,17 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: 'Papan Tulis' })).not.toBeInTheDocument();
   });
 
-  it('halaman awal punya tautan ke kanvas dan katalog', () => {
+  it('menampilkan Penyetel bila hash #/penyetel', () => {
+    installFakeCanvas();
+    window.location.hash = '#/penyetel';
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Penyetel Filter Goresan' })).toBeInTheDocument();
+  });
+
+  it('halaman awal punya tautan ke kanvas, penyetel, dan katalog', () => {
     render(<App />);
     expect(screen.getByRole('link', { name: 'Buka kanvas' })).toHaveAttribute('href', '#/kanvas');
+    expect(screen.getByRole('link', { name: 'Penyetel filter' })).toHaveAttribute('href', '#/penyetel');
     expect(screen.getByRole('link', { name: 'Katalog' })).toHaveAttribute('href', '#/katalog');
   });
 });

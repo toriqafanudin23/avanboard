@@ -1,77 +1,163 @@
-import type { Camera } from './camera';
-import { gridPositions, gridStep, visibleWorldRect } from './grid';
-
-export interface SceneColors {
-  grid: string;
-  axis: string;
-  ink: string;
-  accent: string;
-}
+import type { BoardElement, ShapeElement } from '../doc/types';
+import { fillOutlineOnContext, svgPathFromOutline } from '../ink/contour';
+import type { StrokeSession } from '../ink/session';
+import { HIGHLIGHTER_ALPHA } from '../ink/types';
+import type { LaserTrail } from '../tools/laser';
+import { drawSelectionOverlay, type SelectionBox } from '../tools/selection';
+import { drawShapeElement } from '../tools/shapes';
+import type { Camera, Point } from './camera';
+import type { Rect } from './grid';
+import { drawBoardElement, type PenColorMap, type TileCache } from './tiles';
 
 export interface SceneSize {
   width: number;
   height: number;
 }
 
-/** Warna diambil dari token (`@theme static` membuatnya selalu ada sebagai variabel CSS). */
-export function readSceneColors(el: Element): SceneColors {
+export interface OverlaySceneColors extends PenColorMap {
+  accent: string;
+  surface: string;
+}
+
+export interface OverlayRenderState {
+  liveSession: StrokeSession | null;
+  snappedShape?: ShapeElement | null;
+  liveShape?: ShapeElement | null;
+  previewElements?: readonly BoardElement[];
+  selectionBox?: SelectionBox | null;
+  marqueeRect?: Rect | null;
+  lassoPoints?: readonly Point[] | null;
+  laserTrail?: LaserTrail | null;
+  nowMs?: number;
+}
+
+/** Warna pena & UI dibaca dari token CSS (`@theme static` menjamin variabel selalu tersedia). */
+export function readPenColors(el: Element): OverlaySceneColors {
   const style = getComputedStyle(el);
   const read = (name: string) => style.getPropertyValue(name).trim();
   return {
-    grid: read('--color-grid'),
-    axis: read('--color-line'),
-    ink: read('--color-ink-muted'),
+    hitam: read('--color-pen-hitam'),
+    ungu: read('--color-pen-ungu'),
+    biru: read('--color-pen-biru'),
+    merah: read('--color-pen-merah'),
+    hijau: read('--color-pen-hijau'),
+    oranye: read('--color-pen-oranye'),
     accent: read('--color-accent'),
+    surface: read('--color-surface'),
   };
 }
 
-/**
- * Gambar adegan acuan Fase 1: grid, sumbu, kotak 100x100 di titik asal.
- * `size` dalam piksel CSS. Garis selalu setebal piksel layar tetap (tebal / zoom).
- */
-export function drawScene(
+/** Gambar lapisan elemen tersimpan memakai cache ubin bitmap dan culling viewport. */
+export function drawCommittedLayer(
   ctx: CanvasRenderingContext2D,
   camera: Camera,
   size: SceneSize,
   dpr: number,
-  colors: SceneColors,
+  elements: readonly BoardElement[],
+  colors: PenColorMap,
+  tileCache: TileCache,
+  hiddenIds?: ReadonlySet<string>,
 ): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, size.width * dpr, size.height * dpr);
 
+  if (elements.length === 0) return;
+
   const scale = dpr * camera.zoom;
-  ctx.setTransform(scale, 0, 0, scale, -camera.x * scale, -camera.y * scale);
+  ctx.setTransform(scale, 0, 0, scale, -camera.x * scale || 0, -camera.y * scale || 0);
+  tileCache.render(ctx, camera, size.width, size.height, dpr, elements, colors, hiddenIds);
+}
 
-  const rect = visibleWorldRect(camera, size.width, size.height);
-  const step = gridStep(camera.zoom);
+/**
+ * Gambar lapisan overlay (goresan hidup, bentuk sementara, seleksi, laser).
+ * Mengembalikan true jika jejak laser masih aktif dan butuh frame animasi berikutnya.
+ */
+export function drawOverlayLayer(
+  ctx: CanvasRenderingContext2D,
+  camera: Camera,
+  size: SceneSize,
+  dpr: number,
+  state: StrokeSession | OverlayRenderState | null,
+  colors: PenColorMap & Partial<Pick<OverlaySceneColors, 'accent' | 'surface'>>,
+): boolean {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, size.width * dpr, size.height * dpr);
 
-  ctx.lineWidth = 1 / camera.zoom;
-  ctx.strokeStyle = colors.grid;
-  ctx.beginPath();
-  for (const x of gridPositions(rect.left, rect.right, step)) {
-    ctx.moveTo(x, rect.top);
-    ctx.lineTo(x, rect.bottom);
+  if (!state) return false;
+
+  const overlayState: OverlayRenderState =
+    'getPreviewOutline' in state ? { liveSession: state } : state;
+
+  const hasContent =
+    Boolean(overlayState.liveSession) ||
+    Boolean(overlayState.snappedShape) ||
+    Boolean(overlayState.liveShape) ||
+    Boolean(overlayState.previewElements?.length) ||
+    Boolean(overlayState.selectionBox) ||
+    Boolean(overlayState.marqueeRect) ||
+    Boolean(overlayState.lassoPoints?.length) ||
+    Boolean(overlayState.laserTrail && overlayState.laserTrail.getPoints().length > 0);
+
+  if (!hasContent) return false;
+
+  const scale = dpr * camera.zoom;
+  ctx.setTransform(scale, 0, 0, scale, -camera.x * scale || 0, -camera.y * scale || 0);
+
+  if (overlayState.previewElements) {
+    for (const el of overlayState.previewElements) {
+      drawBoardElement(ctx, el, colors);
+    }
   }
-  for (const y of gridPositions(rect.top, rect.bottom, step)) {
-    ctx.moveTo(rect.left, y);
-    ctx.lineTo(rect.right, y);
+
+  if (overlayState.snappedShape) {
+    drawShapeElement(ctx, overlayState.snappedShape, colors[overlayState.snappedShape.color]);
+  } else if (overlayState.liveSession) {
+    const outline = overlayState.liveSession.getPreviewOutline();
+    if (outline.length > 0) {
+      ctx.save();
+      if (overlayState.liveSession.tool === 'highlighter') {
+        ctx.globalAlpha = HIGHLIGHTER_ALPHA;
+        ctx.globalCompositeOperation = 'multiply';
+      }
+      ctx.fillStyle = colors[overlayState.liveSession.color];
+      if (typeof Path2D === 'function') {
+        const path = svgPathFromOutline(outline, true);
+        if (path) {
+          ctx.fill(new Path2D(path));
+        } else {
+          fillOutlineOnContext(ctx, outline);
+        }
+      } else {
+        fillOutlineOnContext(ctx, outline);
+      }
+      ctx.restore();
+    }
   }
-  ctx.stroke();
 
-  ctx.lineWidth = 2 / camera.zoom;
-  ctx.strokeStyle = colors.axis;
-  ctx.beginPath();
-  ctx.moveTo(0, rect.top);
-  ctx.lineTo(0, rect.bottom);
-  ctx.moveTo(rect.left, 0);
-  ctx.lineTo(rect.right, 0);
-  ctx.stroke();
+  if (overlayState.liveShape) {
+    drawShapeElement(ctx, overlayState.liveShape, colors[overlayState.liveShape.color]);
+  }
 
-  ctx.strokeStyle = colors.ink;
-  ctx.strokeRect(0, 0, 100, 100);
+  if (overlayState.selectionBox || overlayState.marqueeRect || overlayState.lassoPoints?.length) {
+    drawSelectionOverlay(
+      ctx,
+      overlayState.selectionBox ?? null,
+      overlayState.marqueeRect ?? null,
+      camera.zoom,
+      colors.accent ?? colors.ungu,
+      colors.surface ?? '',
+      overlayState.lassoPoints ?? null,
+    );
+  }
 
-  ctx.fillStyle = colors.accent;
-  ctx.beginPath();
-  ctx.arc(0, 0, 6 / camera.zoom, 0, Math.PI * 2);
-  ctx.fill();
+  if (overlayState.laserTrail) {
+    return overlayState.laserTrail.draw(
+      ctx,
+      camera.zoom,
+      overlayState.nowMs ?? Date.now(),
+      colors.merah,
+    );
+  }
+
+  return false;
 }

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { installMatchMedia } from '../test/matchMedia';
 import { Katalog } from './Katalog';
@@ -28,9 +28,18 @@ describe('Katalog', () => {
     expect(screen.getByText('Layout: wide')).toBeInTheDocument();
   });
 
-  it('menampilkan satu tombol contoh', () => {
+  it('menampilkan satu tombol contoh dan contoh komponen dasar', () => {
     installMatchMedia(() => false);
     render(<Katalog />);
     expect(screen.getByRole('button', { name: 'Tombol contoh' })).toBeInTheDocument();
+    expect(screen.getByRole('toolbar', { name: 'Contoh pil ponsel' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Contoh popover' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Panel contoh' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Contoh bottom sheet' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Buka dialog' }));
+    expect(screen.getByRole('dialog', { name: 'Dialog contoh' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
+    expect(screen.queryByRole('dialog', { name: 'Dialog contoh' })).not.toBeInTheDocument();
   });
 });

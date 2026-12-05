@@ -1,6 +1,6 @@
 # Papan Tulis
 
-Papan tulis digital offline-first untuk guru matematika. Fase 0: fondasi. Fase 1: kanvas dan kamera (DPR, geser, zoom, cubit).
+Papan tulis digital offline-first untuk guru matematika. Fase 0–5: fondasi, kanvas/kamera, mesin goresan, alat dasar, toolbar adaptif, multi-halaman & offline storage. Fase 6: modul Grafik mandiri (mathjs, JSXGraph dimuat malas, titik penting, garis singgung, luas, parameter, transformasi, pratinjau SVG, menulis di atas grafik).
 
 ## Memulai
 
@@ -12,6 +12,6 @@ npm run dev      # server pengembangan
 npm run ci       # typecheck, lint, check-style, test, build, check-bundle
 ```
 
-Buka `http://localhost:5173/#/katalog` untuk katalog token dan layout, dan `http://localhost:5173/#/kanvas` untuk kanvas (geser, cubit, zoom).
+Buka `http://localhost:5173/#/katalog` untuk katalog token dan layout, `http://localhost:5173/#/kanvas` untuk kanvas (tulis, geser, cubit, zoom), dan `http://localhost:5173/#/penyetel` untuk penyetel filter goresan dan rekam/putar ulang JSON.
 
 Panduan lengkap (aturan CSS, token, struktur folder) ada di `CLAUDE.md`.

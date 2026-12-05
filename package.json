@@ -17,6 +17,11 @@
     "ci": "npm run typecheck && npm run lint && npm run check-style && npm run test && npm run build && npm run check-bundle"
   },
   "dependencies": {
+    "jsxgraph": "^1.14.4",
+    "katex": "^0.19.1",
+    "mathjs": "^15.3.0",
+    "pdfjs-dist": "^6.5.438",
+    "perfect-freehand": "^1.2.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zustand": "^5.0.0"
@@ -26,6 +31,7 @@
     "@tailwindcss/vite": "^4.0.0",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^16.0.0",
+    "@types/katex": "^0.16.8",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

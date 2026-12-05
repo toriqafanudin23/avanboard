@@ -21,7 +21,7 @@ export function installMatchMedia(getMatches: () => boolean): { fire: () => void
   window.matchMedia = vi.fn(() => mql) as unknown as typeof window.matchMedia;
   return {
     fire: () => {
-      listeners.forEach((listener) => {
+      [...listeners].forEach((listener) => {
         listener();
       });
     },
