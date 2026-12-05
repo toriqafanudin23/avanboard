@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* Satu-satunya sumber token. Ubah token di sini, bukan komponen. */
+@theme {
+  --color-accent: #6d3fd0;
+  --color-accent-soft: #efe9fc;
+  --color-ink: #2a2933;
+  --color-ink-muted: #4b4a57;
+  --color-placeholder: #c9c7d4;
+  --color-surface: #ffffff;
+  --color-chip: #f4f3f8;
+  --color-line: #e4e2ec;
+  --color-grid: #eceaf2;
+  --color-saved: #16a34a;
+
+  /* Enam warna pena. pen-ungu sengaja beda dari accent UI (sesuai artboard). */
+  --color-pen-hitam: #1c1c28;
+  --color-pen-ungu: #7c3aed;
+  --color-pen-biru: #2563eb;
+  --color-pen-merah: #dc2626;
+  --color-pen-hijau: #16a34a;
+  --color-pen-oranye: #ea580c;
+
+  /* Titik pindah ponsel -> layar lebar. Harus sama dengan WIDE_MIN_WIDTH_PX. */
+  --breakpoint-wide: 768px;
+
+  --spacing-control-phone: 40px;
+  --spacing-control-wide: 44px;
+
+  --radius-pill: 9999px;
+  --radius-panel: 16px;
+}
