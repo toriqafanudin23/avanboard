@@ -35,9 +35,9 @@ describe('tokens.css', () => {
     expect(css).toContain(`${name}: ${value};`);
   });
 
-  it('memuat tailwindcss dan blok @theme', () => {
+  it('memuat tailwindcss dan blok @theme static (agar token terbaca dari JS)', () => {
     expect(css).toContain('@import "tailwindcss";');
-    expect(css).toContain('@theme {');
+    expect(css).toMatch(/@theme static \{/);
   });
 });
 

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Satu-satunya sumber token. Ubah token di sini, bukan komponen. */
-@theme {
+@theme static {
   --color-accent: #6d3fd0;
   --color-accent-soft: #efe9fc;
   --color-ink: #2a2933;
