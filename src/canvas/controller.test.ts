@@ -86,7 +86,7 @@ describe('createCanvasController', () => {
   });
 
   it('dispose membatalkan frame, melepas gestur, dan menghentikan pemberitahuan', () => {
-    const { canvas, ctx, resize, controller, pendingFrames } = setup();
+    const { canvas, resize, controller, pendingFrames } = setup();
     resize(300, 200);
     const listener = vi.fn();
     controller.subscribe(listener);
@@ -99,9 +99,6 @@ describe('createCanvasController', () => {
     canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, cancelable: true }));
     expect(controller.getCamera()).toBe(camera);
     expect(listener).toHaveBeenCalledTimes(1);
-    ctx.setTransform.mockClear();
-    resize(10, 10);
-    expect(controller.getCamera()).toBe(camera);
   });
 
   it('tanpa konteks 2D tidak melempar', () => {

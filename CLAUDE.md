@@ -33,6 +33,8 @@ Semua nilai visual berasal dari `src/ui/tokens.css` (`@theme` Tailwind 4).
 
 **Menambah token:** tambah baris `--nama: nilai;` di blok `@theme` pada `tokens.css`, tambah baris yang sama di tabel pada `src/ui/tokens.test.ts`, lalu perbarui tabel ini. Nilai berasal dari artboard. Bila desain berubah, ubah token, bukan komponen.
 
+Blok `@theme static` (bukan `@theme`) dipakai supaya semua token selalu menjadi variabel CSS. Kanvas membaca warnanya lewat `getComputedStyle` (`readSceneColors`), jadi kode kanvas tak perlu warna literal.
+
 Nama token menjadi kelas Tailwind: `--color-accent` jadi `bg-accent`, `--spacing-control-phone` jadi `h-control-phone`, `--radius-pill` jadi `rounded-pill`.
 
 ## Aturan CSS
@@ -62,7 +64,7 @@ Nama token menjadi kelas Tailwind: `--color-accent` jadi `bg-accent`, `--spacing
 | Folder | Isi |
 | --- | --- |
 | `src/ink/` | Filter, perfect-freehand, path, prediksi (kosong di Fase 0) |
-| `src/canvas/` | Kamera, lapisan, ubin (kosong) |
+| `src/canvas/` | Kamera, gestur, penjadwal rAF, DPR, grid, pengendali. Tanpa React (Fase 1) |
 | `src/tools/` | Pena, stabilo, penghapus, dst (kosong) |
 | `src/doc/` | Model data, riwayat, ekspor (kosong) |
 | `src/graph/` | Modul Grafik mandiri (kosong) |
@@ -74,6 +76,16 @@ Nama token menjadi kelas Tailwind: `--color-accent` jadi `bg-accent`, `--spacing
 | `scripts/` | Penegak aturan CSS dan anggaran bundle |
 
 Mesin goresan (`ink/`) dan Grafik (`graph/`) adalah paket mandiri tanpa React.
+
+## Kanvas dan kamera (Fase 1)
+
+- Rute `#/kanvas`. Kamera `{ x, y, zoom }`: `(x, y)` = titik dunia di pojok kiri-atas kanvas. Layar = (dunia - kamera) * zoom, dalam piksel CSS. Zoom dijepit 0,1x sampai 8x.
+- Kamera hidup di `createCanvasController` (`src/canvas/controller.ts`), bukan di state React. React hanya menyimpan angka zoom untuk tampilan persen.
+- Gambar lewat penjadwal rAF: banyak perubahan dalam satu frame menjadi satu gambar. Ubah ukuran atau DPR menggambar sinkron supaya tidak berkedip.
+- Bitmap = ukuran CSS x `devicePixelRatio`. `watchDpr` menangkap perubahan DPR (zoom peramban, pindah monitor).
+- Gestur (`src/canvas/gestures.ts`): satu pointer geser, dua pointer cubit (titik di bawah jari tetap diam), ctrl/cmd + roda zoom di kursor, roda biasa geser. Elemen wajib berkelas `kanvas` (`touch-action: none`).
+- `panWithOnePointer` bawaan `true`. Di Fase 2, setelah ada alat gambar, satu pointer menulis: setel `false` dan geser lewat dua jari atau mode Geser.
+- Adegan di kanvas (grid, sumbu, kotak 100x100) hanya acuan visual Fase 1. Dibuang di Fase 2.
 
 ## Konvensi
 

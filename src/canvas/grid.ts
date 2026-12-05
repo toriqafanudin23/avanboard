@@ -31,6 +31,9 @@ export function gridPositions(from: number, to: number, step: number): number[] 
   const out: number[] = [];
   const first = Math.ceil(from / step);
   const last = Math.floor(to / step);
-  for (let i = first; i <= last; i += 1) out.push(i * step);
+  for (let i = first; i <= last; i += 1) {
+    const value = i * step;
+    out.push(value === 0 ? 0 : value); // hindari -0
+  }
   return out;
 }
